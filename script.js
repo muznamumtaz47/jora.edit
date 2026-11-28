@@ -57,27 +57,6 @@ if (collectionsToggle && collectionsDropdown) {
     });
 }
 
-/* =========================================
-   PRODUCT IMAGE VIEW SELECTOR
-========================================= */
-
-const mainImage = document.getElementById("mainProductImage");
-const thumbnails = document.querySelectorAll(".thumbnail");
-
-if (mainImage) {
-    thumbnails.forEach(button => {
-        button.addEventListener("click", () => {
-            const view = button.dataset.view;
-
-            mainImage.className = "main-product-image view-" + view;
-            mainImage.textContent = view.toUpperCase() + " VIEW";
-
-            thumbnails.forEach(item => item.classList.remove("active"));
-            button.classList.add("active");
-        });
-    });
-}
-
 
 /* =========================================
    PRODUCT SIZE SELECTOR
@@ -938,14 +917,13 @@ if (newsletterPopup) {
         });
     }
 }
-
 function openSizeChart(design) {
     const image = document.getElementById("sizeChartImage");
     const popup = document.getElementById("sizeChartPopup");
 
     if (!image || !popup) return;
 
-    if (design === "gulrukh") {
+    if (design === "gulrukh" || design === "raunaq") {
         image.src = "images/gulrukh-size-chart.jpeg";
     } else if (design === "raqs") {
         image.src = "images/raqs-size-chart.jpeg";

@@ -4251,3 +4251,36 @@ footer {
         letter-spacing: 1.4px;
     }
 }
+
+/* EXPLORE MORE LINK */
+
+.explore-more {
+    width: 100%;
+    text-align: center;
+    margin-top: 35px;
+    padding-bottom: 10px;
+}
+
+.explore-more a {
+    display: inline-block;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: #5b493f;
+    text-decoration: none;
+    border-bottom: 1px solid #5b493f;
+    padding-bottom: 6px;
+    transition: all 0.3s ease;
+}
+
+.explore-more a:hover {
+    opacity: 0.6;
+}
+.photo-four img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+    transform: scale(1.18);
+}
