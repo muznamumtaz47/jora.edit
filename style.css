@@ -4284,3 +4284,53 @@ footer {
     display: block;
     transform: scale(1.18);
 }
+
+/* CHECKOUT ADDRESS FIELDS — STYLE OVERRIDE */
+
+#checkoutForm input:not([type="radio"]),
+#checkoutForm textarea,
+#checkoutForm select {
+    display: block;
+    width: 100%;
+    min-height: 46px;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 0;
+    background: transparent;
+    color: #201e1b;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    outline: none;
+    box-sizing: border-box;
+    transition: border-color 0.2s ease;
+}
+
+#checkoutForm textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+#checkoutForm select {
+    cursor: pointer;
+    appearance: auto;
+}
+
+#checkoutForm input:focus,
+#checkoutForm textarea:focus,
+#checkoutForm select:focus {
+    border-color: var(--mocha);
+}
+
+#checkoutForm input::placeholder,
+#checkoutForm textarea::placeholder {
+    color: #99918a;
+    opacity: 1;
+}
+
+#checkoutForm label:not(.payment-option) {
+    display: block;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    margin: 20px 0 9px;
+}

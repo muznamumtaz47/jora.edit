@@ -681,8 +681,6 @@ if (checkoutForm) {
             'input[name="paymentMethod"]:checked'
         );
 
-        const transactionInput = document.getElementById("transactionId");
-        const screenshotInput = document.getElementById("paymentScreenshot");
 
         if (!paymentPreference) {
             alert("Please select 50% Advance or Full Payment.");
@@ -694,33 +692,6 @@ if (checkoutForm) {
             return;
         }
 
-        if (!transactionInput || !transactionInput.value.trim()) {
-            alert("Please enter your transaction ID.");
-            return;
-        }
-
-        if (!screenshotInput || !screenshotInput.files.length) {
-            alert("Please upload your payment screenshot.");
-            return;
-        }
-
-        const screenshot = screenshotInput.files[0];
-
-        const allowedTypes = [
-            "image/jpeg",
-            "image/png",
-            "image/webp"
-        ];
-
-        if (!allowedTypes.includes(screenshot.type)) {
-            alert("Please upload a JPG, PNG or WEBP image.");
-            return;
-        }
-
-        if (screenshot.size > 5 * 1024 * 1024) {
-            alert("Payment screenshot must be smaller than 5 MB.");
-            return;
-        }
 
         const amounts = calculateCheckout(cart, paymentPreference.value);
 
@@ -746,19 +717,41 @@ if (checkoutForm) {
             document.getElementById("customerEmail").value.trim()
         );
 
-        formData.append(
-            "city",
-            document.getElementById("customerCity").value.trim()
-        );
+        
+formData.append(
+    "country",
+    document.getElementById("customerCountry").value.trim()
+);
 
-        formData.append(
-            "address",
-            document.getElementById("customerAddress").value.trim()
-        );
+formData.append(
+    "province",
+    document.getElementById("customerProvince").value
+);
+
+formData.append(
+    "city",
+    document.getElementById("customerCity").value.trim()
+);
+
+formData.append(
+    "postal_code",
+    document.getElementById("customerPostalCode").value.trim()
+);
+
+formData.append(
+    "address",
+    document.getElementById("customerAddress").value.trim()
+);
+
+formData.append(
+    "address_line_2",
+    document.getElementById("customerAddress2").value.trim()
+);
+
 
         formData.append("payment_method", paymentMethod.value);
         formData.append("payment_preference", paymentPreference.value);
-        formData.append("transaction_id", transactionInput.value.trim());
+        
 
         formData.append(
             "products",
@@ -770,7 +763,7 @@ if (checkoutForm) {
             })))
         );
 
-        formData.append("payment_screenshot", screenshot);
+        
 
         const submitButton = checkoutForm.querySelector(
             'button[type="submit"]'
@@ -917,6 +910,7 @@ if (newsletterPopup) {
         });
     }
 }
+
 function openSizeChart(design) {
     const image = document.getElementById("sizeChartImage");
     const popup = document.getElementById("sizeChartPopup");
@@ -929,10 +923,13 @@ function openSizeChart(design) {
         image.src = "images/raqs-size-chart.jpeg";
     } else if (design === "andaaz") {
         image.src = "images/andaaz-size-chart.jpeg";
+    } else if (design === "aatish") {
+        image.src = "images/aatish-size-chart.jpeg";
     }
 
     popup.classList.add("active");
 }
+
 
 function closeSizeChart() {
     const popup = document.getElementById("sizeChartPopup");

@@ -123,26 +123,97 @@
                     >
 
 
-                    <label for="customerCity">City</label>
+                    
+<!-- COUNTRY -->
 
-                    <input
-                        type="text"
-                        id="customerCity"
-                        name="city"
-                        placeholder="Your city"
-                        required
-                    >
+<label for="customerCountry">Country</label>
+
+<input
+    type="text"
+    id="customerCountry"
+    name="country"
+    value="Pakistan"
+    readonly
+>
 
 
-                    <label for="customerAddress">Complete Delivery Address</label>
+<!-- PROVINCE -->
 
-                    <textarea
-                        id="customerAddress"
-                        name="address"
-                        placeholder="House number, street, area..."
-                        rows="4"
-                        required
-                    ></textarea>
+<label for="customerProvince">Province / Region</label>
+
+<select
+    id="customerProvince"
+    name="province"
+    required
+>
+    <option value="">Select your province</option>
+    <option value="Punjab">Punjab</option>
+    <option value="Sindh">Sindh</option>
+    <option value="Khyber Pakhtunkhwa">Khyber Pakhtunkhwa</option>
+    <option value="Balochistan">Balochistan</option>
+    <option value="Islamabad Capital Territory">Islamabad Capital Territory</option>
+    <option value="Gilgit-Baltistan">Gilgit-Baltistan</option>
+    <option value="Azad Jammu & Kashmir">Azad Jammu & Kashmir</option>
+</select>
+
+
+<!-- CITY -->
+
+<label for="customerCity">City</label>
+
+<input
+    type="text"
+    id="customerCity"
+    name="city"
+    placeholder="e.g. Lahore"
+    autocomplete="address-level2"
+    required
+>
+
+
+<!-- POSTAL CODE -->
+
+<label for="customerPostalCode">Postal Code</label>
+
+<input
+    type="text"
+    id="customerPostalCode"
+    name="postal_code"
+    placeholder="Enter postal code"
+    inputmode="numeric"
+    autocomplete="postal-code"
+    maxlength="10"
+    required
+>
+
+
+<!-- STREET ADDRESS -->
+
+<label for="customerAddress">Street Address</label>
+
+<textarea
+    id="customerAddress"
+    name="address"
+    placeholder="House number, street name, block, area..."
+    rows="3"
+    autocomplete="street-address"
+    required
+></textarea>
+
+
+<!-- APARTMENT / UNIT -->
+
+<label for="customerAddress2">
+    Apartment, Floor, Unit (Optional)
+</label>
+
+<input
+    type="text"
+    id="customerAddress2"
+    name="address_line_2"
+    placeholder="Apartment, floor or unit number"
+>
+
 
 
                     <!-- PAYMENT PREFERENCE -->
@@ -262,50 +333,16 @@
 
                     </div>
 
+                
+<h2 class="payment-heading">
+    ORDER CONFIRMATION
+</h2>
 
-                    <!-- TRANSACTION DETAILS -->
-
-                    <h2 class="payment-heading">
-                        PAYMENT CONFIRMATION
-                    </h2>
-
-                    <p class="product-detail-text">
-                        After transferring the payment, provide
-                        your transaction details below.
-                    </p>
-
-
-                    <label for="transactionId">
-                        Transaction ID / Reference Number
-                    </label>
-
-                    <input
-                        type="text"
-                        id="transactionId"
-                        name="transaction_id"
-                        placeholder="Enter your transaction ID"
-                        maxlength="100"
-                        required
-                    >
-
-
-                    <label for="paymentScreenshot">
-                        Upload Payment Screenshot
-                    </label>
-
-                    <input
-                        type="file"
-                        id="paymentScreenshot"
-                        name="payment_screenshot"
-                        accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
-                        required
-                    >
-
-                    <p class="product-note">
-                        Accepted formats: JPG, PNG and WEBP.
-                        Maximum file size: 5 MB.
-                    </p>
-
+<p class="product-detail-text">
+    Once you place your order, our team will
+    manually verify your payment and confirm
+    your order.
+</p>
 
                     <div class="payment-notice">
 

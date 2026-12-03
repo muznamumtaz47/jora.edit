@@ -49,7 +49,13 @@ os.makedirs(LOCAL_PROOF_DIR, exist_ok=True)
 IS_RENDER = bool(os.environ.get("RENDER"))
 
 SHIPPING_CHARGES = 300
-PRODUCT_CATALOG = {"GULRUKH": 8490, "RAQS": 17490, "ANDAAZ": 9890}
+PRODUCT_CATALOG = {
+    "GULRUKH": 8490,
+    "RAQS": 17490,
+    "ANDAAZ": 9890,
+    "RAUNAAQ": 7850,
+    "AATISH": 6750
+}
 ALLOWED_PAYMENT_METHODS = ["Bank Transfer", "NayaPay Personal Transfer"]
 ALLOWED_PAYMENT_PREFERENCES = ["50% Advance", "Full Payment"]
 
@@ -102,7 +108,11 @@ def create_database():
             "email_sent_at": "TEXT DEFAULT NULL",
             "payment_preference": "TEXT NOT NULL DEFAULT '50% Advance'",
             "transaction_id": "TEXT DEFAULT NULL",
-            "payment_proof": "TEXT DEFAULT NULL"
+            "payment_proof": "TEXT DEFAULT NULL",
+            "country": "TEXT NOT NULL DEFAULT 'Pakistan'",
+"province": "TEXT DEFAULT NULL",
+"postal_code": "TEXT DEFAULT NULL",
+"address_line_2": "TEXT DEFAULT NULL"
         }
         existing = {
             row["column_name"] for row in connection.execute("""
@@ -252,62 +262,116 @@ def save_payment_proof(image_bytes, extension):
 # =========================================
 # PLACE ORDER
 # =========================================
+
 @app.route("/api/place-order", methods=["POST"])
 def place_order():
     name = request.form.get("name", "").strip()
     phone = request.form.get("phone", "").strip()
     email = request.form.get("email", "").strip().lower()
+
+    country = request.form.get("country", "Pakistan").strip()
+    province = request.form.get("province", "").strip()
     city = request.form.get("city", "").strip()
+    postal_code = request.form.get("postal_code", "").strip()
     address = request.form.get("address", "").strip()
+    address_line_2 = request.form.get("address_line_2", "").strip()
+
     payment = request.form.get("payment_method", "").strip()
     preference = request.form.get("payment_preference", "").strip()
-    transaction_id = request.form.get("transaction_id", "").strip()
+
     try:
         products = json.loads(request.form.get("products", "[]"))
     except (json.JSONDecodeError, TypeError):
-        return jsonify(success=False, message="Invalid product information."), 400
-    if not all((name, phone, city, address)):
-        return jsonify(success=False, message="Please complete all required delivery fields."), 400
+        return jsonify(
+            success=False,
+            message="Invalid product information."
+        ), 400
+
+    required_fields = [
+        name, phone, country, province,
+        city, postal_code, address
+    ]
+
+    if not all(required_fields):
+        return jsonify(
+            success=False,
+            message="Please complete all required delivery fields."
+        ), 400
+
     if not re.fullmatch(r"[0-9+\-\s()]{10,20}", phone):
-        return jsonify(success=False, message="Please enter a valid phone number."), 400
+        return jsonify(
+            success=False,
+            message="Please enter a valid phone number."
+        ), 400
+
     if email and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
-        return jsonify(success=False, message="Please enter a valid email address."), 400
+        return jsonify(
+            success=False,
+            message="Please enter a valid email address."
+        ), 400
+
     if payment not in ALLOWED_PAYMENT_METHODS:
-        return jsonify(success=False, message="Please select a valid payment method."), 400
+        return jsonify(
+            success=False,
+            message="Please select a valid payment method."
+        ), 400
+
     if preference not in ALLOWED_PAYMENT_PREFERENCES:
-        return jsonify(success=False, message="Please select 50% Advance or Full Payment."), 400
-    if not transaction_id or len(transaction_id) > 100:
-        return jsonify(success=False, message="Please enter a valid transaction ID."), 400
+        return jsonify(
+            success=False,
+            message="Please select 50% Advance or Full Payment."
+        ), 400
+
     try:
         amounts = calculate_order(products, preference)
-        image_bytes, extension = validate_payment_screenshot(request.files.get("payment_screenshot"))
     except ValueError as error:
         return jsonify(success=False, message=str(error)), 400
+
     try:
-        proof_reference = save_payment_proof(image_bytes, extension)
         with get_connection() as connection:
             row = connection.execute("""
                 INSERT INTO orders (
-                    customer_name, phone, email, city, address, payment_method, products,
-                    status, subtotal, shipping, advance, remaining, delivery_amount, total,
-                    payment_status, payment_preference, transaction_id, payment_proof
-                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                    customer_name, phone, email,
+                    country, province, city, postal_code,
+                    address, address_line_2,
+                    payment_method, products,
+                    status, subtotal, shipping,
+                    advance, remaining, delivery_amount, total,
+                    payment_status, payment_preference
+                )
+                VALUES (
+                    %s, %s, %s, %s, %s, %s, %s, %s, %s,
+                    %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s
+                )
                 RETURNING id
             """, (
-                name, phone, email or None, city, address, payment,
-                json.dumps(amounts["products"]), "Pending", amounts["subtotal"],
-                amounts["shipping"], amounts["advance"], amounts["remaining"],
-                amounts["delivery_amount"], amounts["total"], "Pending Verification",
-                preference, transaction_id, proof_reference
+                name, phone, email or None,
+                country, province, city, postal_code,
+                address, address_line_2 or None,
+                payment, json.dumps(amounts["products"]),
+                "Pending", amounts["subtotal"],
+                amounts["shipping"], amounts["advance"],
+                amounts["remaining"], amounts["delivery_amount"],
+                amounts["total"], "Pending Verification", preference
             )).fetchone()
+
             order_id = row["id"]
+
     except Exception as error:
         print("Order database error:", error)
-        return jsonify(success=False, message="Unable to save your order. Please try again."), 500
+        return jsonify(
+            success=False,
+            message="Unable to save your order. Please try again."
+        ), 500
+
     return jsonify(
-        success=True, message="Your order has been received!", order_id=order_id,
-        advance=amounts["advance"], total=amounts["total"],
-        delivery_amount=amounts["delivery_amount"], payment_method=payment,
+        success=True,
+        message="Your order has been received!",
+        order_id=order_id,
+        advance=amounts["advance"],
+        total=amounts["total"],
+        delivery_amount=amounts["delivery_amount"],
+        payment_method=payment,
         payment_preference=preference
     )
 
@@ -436,14 +500,22 @@ def admin_dashboard():
     </style></head><body>
     <a class="logout" href="/admin/logout">Logout</a><h1>JORA.EDIT Admin Dashboard</h1><p>Welcome to your store management panel.</p>
     <div class="stats"><div class="stat"><h2>{{ orders|length }}</h2><p>Total Orders</p></div><div class="stat"><h2>{{ subscribers|length }}</h2><p>Newsletter Subscribers</p></div></div>
-    <h2>Customer Orders</h2><div class="table-wrap"><table><tr><th>Order ID</th><th>Customer</th><th>Contact</th><th>Delivery Address</th><th>Payment Method</th><th>Payment Preference</th><th>Transaction ID & Proof</th><th>Products</th><th>Payment Breakdown</th><th>Payment Verification</th><th>Order Status</th><th>Date</th></tr>
-    {% for order in orders %}<tr><td>#{{ order.id }}</td><td>{{ order.customer_name }}</td><td>{{ order.phone }}<br>{{ order.email or '' }}</td><td>{{ order.city }}<br>{{ order.address }}</td><td>{{ order.payment_method }}</td><td>{{ order.payment_preference }}</td>
-    <td><div class="transaction"><strong>Transaction ID:</strong><br>{{ order.transaction_id or 'Not provided' }}</div>{% if order.payment_proof %}<a class="proof-link" href="{{ url_for('view_payment_proof',order_id=order.id) }}" target="_blank">VIEW PAYMENT SCREENSHOT</a>{% else %}No screenshot uploaded.{% endif %}</td>
+    <h2>Customer Orders</h2><div class="table-wrap"><table><tr><th>Order ID</th><th>Customer</th><th>Contact</th><th>Delivery Address</th><th>Payment Method</th><th>Payment Preference</th><th>Products</th><th>Payment Breakdown</th><th>Payment Verification</th><th>Order Status</th><th>Date</th></tr>
+    {% for order in orders %}<tr><td>#{{ order.id }}</td><td>{{ order.customer_name }}</td><td>{{ order.phone }}<br>{{ order.email or '' }}</td><td>
+    {{ order.address }}<br>
+    {% if order.address_line_2 %}
+        {{ order.address_line_2 }}<br>
+    {% endif %}
+    {{ order.city }}, {{ order.province }}<br>
+    {{ order.postal_code }}<br>
+    {{ order.country or 'Pakistan' }}
+</td><td>{{ order.payment_method }}</td><td>{{ order.payment_preference }}</td>
+    
     <td>{% for product in order.products_list %}<div class="product-line"><div class="product-name">{{ product.get('name','Product') }}</div>Size: {{ product.get('size','N/A') }}<br>Quantity: {{ product.get('quantity',1) }}<br>Price: {{ product.get('price','N/A') }}</div>{% else %}No product details available.{% endfor %}</td>
     <td class="amount">Subtotal: PKR {{ "{:,}".format(order.subtotal or 0) }}<br>Shipping: PKR {{ "{:,}".format(order.shipping or 0) }}<br><strong>Total: PKR {{ "{:,}".format(order.total or 0) }}</strong><hr>Paid / Submitted: PKR {{ "{:,}".format(order.advance or 0) }}<br>Remaining: PKR {{ "{:,}".format(order.remaining or 0) }}<br>Pay on delivery: PKR {{ "{:,}".format(order.delivery_amount or 0) }}</td>
     <td><form method="POST" action="/admin/update-payment-status"><input type="hidden" name="order_id" value="{{ order.id }}"><select name="payment_status" onchange="this.form.submit()">{% for option in ['Pending Verification','Verified','Rejected'] %}<option value="{{ option }}" {% if order.payment_status==option %}selected{% endif %}>{{ option }}</option>{% endfor %}</select></form>{% if order.email_sent_at %}<p>Email sent ✓</p>{% elif order.email %}<p>Email not sent yet</p>{% else %}<p>No customer email</p>{% endif %}</td>
     <td><form method="POST" action="/admin/update-order-status"><input type="hidden" name="order_id" value="{{ order.id }}"><select name="status" onchange="this.form.submit()">{% for option in ['Pending','Confirmed','Shipped','Delivered','Cancelled'] %}<option value="{{ option }}" {% if order.status==option %}selected{% endif %}>{{ option }}</option>{% endfor %}</select></form></td><td>{{ order.order_date }}</td></tr>
-    {% else %}<tr><td colspan="12">No orders received yet.</td></tr>{% endfor %}</table></div>
+    {% else %}<tr><td colspan="11">No orders received yet.</td></tr>{% endfor %}</table></div>
     <h2>Newsletter Subscribers</h2><div class="table-wrap"><table><tr><th>ID</th><th>Email</th><th>Subscription Date</th></tr>{% for subscriber in subscribers %}<tr><td>{{ subscriber.id }}</td><td>{{ subscriber.email }}</td><td>{{ subscriber.subscription_date }}</td></tr>{% else %}<tr><td colspan="3">No subscribers yet.</td></tr>{% endfor %}</table></div>
     </body></html>
     """, orders=formatted_orders, subscribers=subscribers)
