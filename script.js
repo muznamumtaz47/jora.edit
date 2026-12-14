@@ -911,6 +911,7 @@ if (newsletterPopup) {
     }
 }
 
+
 function openSizeChart(design) {
     const image = document.getElementById("sizeChartImage");
     const popup = document.getElementById("sizeChartPopup");
@@ -925,10 +926,13 @@ function openSizeChart(design) {
         image.src = "images/andaaz-size-chart.jpeg";
     } else if (design === "aatish") {
         image.src = "images/aatish-size-chart.jpeg";
+    } else if (design === "sahar") {
+        image.src = "images/sahar-size-chart.jpeg";
     }
 
     popup.classList.add("active");
 }
+
 
 
 function closeSizeChart() {

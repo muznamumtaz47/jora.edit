@@ -49,13 +49,16 @@ os.makedirs(LOCAL_PROOF_DIR, exist_ok=True)
 IS_RENDER = bool(os.environ.get("RENDER"))
 
 SHIPPING_CHARGES = 300
+
 PRODUCT_CATALOG = {
     "GULRUKH": 8490,
     "RAQS": 17490,
     "ANDAAZ": 9890,
     "RAUNAAQ": 7850,
-    "AATISH": 6750
+    "AATISH": 6750,
+    "SAHAR": 12650
 }
+
 ALLOWED_PAYMENT_METHODS = ["Bank Transfer", "NayaPay Personal Transfer"]
 ALLOWED_PAYMENT_PREFERENCES = ["50% Advance", "Full Payment"]
 
