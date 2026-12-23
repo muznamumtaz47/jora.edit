@@ -911,7 +911,6 @@ if (newsletterPopup) {
     }
 }
 
-
 function openSizeChart(design) {
     const image = document.getElementById("sizeChartImage");
     const popup = document.getElementById("sizeChartPopup");
@@ -928,12 +927,12 @@ function openSizeChart(design) {
         image.src = "images/aatish-size-chart.jpeg";
     } else if (design === "sahar") {
         image.src = "images/sahar-size-chart.jpeg";
+    } else if (design === "aaina") {
+        image.src = "images/product-7-size-chart.jpeg";
     }
 
     popup.classList.add("active");
 }
-
-
 
 function closeSizeChart() {
     const popup = document.getElementById("sizeChartPopup");

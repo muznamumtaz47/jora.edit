@@ -56,7 +56,8 @@ PRODUCT_CATALOG = {
     "ANDAAZ": 9890,
     "RAUNAAQ": 7850,
     "AATISH": 6750,
-    "SAHAR": 12650
+    "SAHAR": 12650,
+    "AAINA": 15599
 }
 
 ALLOWED_PAYMENT_METHODS = ["Bank Transfer", "NayaPay Personal Transfer"]
